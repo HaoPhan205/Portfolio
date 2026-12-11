@@ -3,6 +3,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { SiteFx } from "@/components/site-fx";
 import { PictureSlot } from "@/components/picture-slot";
 import { getProject, projects, type Locale, type Project } from "@/content/projects";
 import { routing } from "@/i18n/routing";
@@ -43,6 +45,7 @@ function CaseStudy({ project }: { project: Project }) {
   return (
     <>
       <Header />
+      <SiteFx />
 
       <main>
         <section className="mx-auto max-w-[1280px] px-6 pt-14 pb-12 md:px-20">
@@ -149,6 +152,7 @@ function CaseStudy({ project }: { project: Project }) {
           </div>
         </section>
       </main>
+      <Footer />
     </>
   );
 }

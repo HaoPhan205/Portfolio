@@ -7,7 +7,10 @@ export function Header() {
   const t = useTranslations("nav");
 
   return (
-    <header className="flex flex-wrap items-center gap-6 border-b border-[var(--border)] px-6 py-6 md:px-20">
+    <header
+      id="top"
+      className="relative z-40 flex md:sticky md:top-0 flex-wrap items-center gap-6 border-b border-[var(--border)] bg-[color-mix(in_oklab,var(--bg)_72%,transparent)] px-6 py-5 backdrop-blur-xl backdrop-saturate-150 md:px-20"
+    >
       <Link href="/" className="text-[17px] font-bold tracking-tight">
         Eric Phan<span className="text-[var(--accent)]">.</span>
       </Link>

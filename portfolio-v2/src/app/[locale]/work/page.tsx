@@ -1,6 +1,8 @@
 import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { SiteFx } from "@/components/site-fx";
 import { ProjectCard } from "@/components/project-card";
 import { projects } from "@/content/projects";
 
@@ -20,6 +22,7 @@ function List() {
   return (
     <>
       <Header />
+      <SiteFx />
       <main className="mx-auto max-w-[1280px] px-6 py-20 md:px-20">
         <h1 className="mb-14 text-[46px] font-bold tracking-[-0.03em]">{t("heading")}</h1>
         <div className="grid gap-10 md:grid-cols-2">
@@ -28,6 +31,7 @@ function List() {
           ))}
         </div>
       </main>
+      <Footer />
     </>
   );
 }
