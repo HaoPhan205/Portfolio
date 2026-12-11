@@ -6,3 +6,9 @@ out
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
+
+# Payload
+payload.db
+payload.db-*
+public/uploads
+src/payload-types.ts

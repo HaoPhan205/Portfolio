@@ -1,23 +1,30 @@
-# Web cá nhân — bản demo
+# portfolio-v2 — web cá nhân, workspace và admin
 
-Portfolio đa ngôn ngữ (vi/en), dựng theo đúng thiết kế trên canvas: nền gần đen hơi
-lạnh, teal làm điểm nhấn duy nhất, mọi chuyển động chạy trên GPU.
+Ba phần trong một codebase:
 
-Đây là **Phase 0–1**: trang công khai chạy được, chưa có CMS và chưa có workspace.
+| Phần | URL | Ai xem |
+|---|---|---|
+| **Trang công khai** | `/vi`, `/en` | client, nhà tuyển dụng |
+| **Workspace** | `/vi/workspace` | chỉ bạn, sau đăng nhập |
+| **Admin nội dung** | `/admin` | chỉ bạn, Payload CMS |
+
+Trang công khai chạy tĩnh và nhanh; workspace là nơi chứa công cụ làm việc; admin là nơi
+sửa nội dung dự án mà không cần mở code.
 
 ## Chạy thử
 
 ```bash
-nvm use            # Node 20.9+ (file .nvmrc ghi 22)
+nvm use                 # Node 20.9+ (.nvmrc ghi 22)
+cp .env.example .env
 npm install
-npm run dev        # http://localhost:3000/vi
+npm run dev
 ```
 
-Bản build production:
+- Trang công khai: http://localhost:3000/vi
+- Workspace: http://localhost:3000/vi/workspace — mật khẩu mặc định `demo`
+- Admin: http://localhost:3000/admin — lần đầu vào sẽ yêu cầu tạo user
 
-```bash
-npm run build && npm start
-```
+Bản production: `npm run build && npm start`
 
 ## Phiên bản đang dùng
 
@@ -27,109 +34,193 @@ npm run build && npm start
 | react | 19.3.1 |
 | next-intl | 4.17.2 |
 | tailwindcss | 4.3.5 |
+| payload | 3.96.0 |
 
-**Khoá version khi deploy.** Payload v3 (Phase 2) vẫn đang vá tương thích Next liên tục,
-nên đừng `npm update` bừa — nâng cấp có chủ đích sau khi xem compatibility của Payload.
+**Khoá version khi deploy.** `@payloadcms/next` 3.96 khai peer dependency là
+`next >=16.4.5 <17`, nên đừng `npm update` bừa — nâng Next lên bản Payload chưa hỗ trợ
+là vỡ build. Nâng cấp có chủ đích, kiểm bản tương thích của Payload trước.
 
-## Hai điều cần biết trước
+## Ba điều dễ mất thời gian nhất
 
-1. **`proxy.ts`, không phải `middleware.ts`.** Next.js 16 đổi tên file này. Mọi hướng dẫn
-   next-intl trên mạng vẫn viết `middleware.ts` — copy nguyên sẽ không chạy.
-2. **Font cần mạng lúc build.** `next/font/google` tải Be Vietnam Pro về và self-host
-   lúc build, nên máy build phải vào được `fonts.googleapis.com`. Máy bạn và Vercel đều
-   ổn; chỉ môi trường sandbox chặn host này. Nếu cần build hoàn toàn offline, tải file
-   woff2 vào `public/fonts/` rồi đổi sang `next/font/local`.
+1. **`src/proxy.ts`, không phải `middleware.ts`, và phải nằm trong `src/`.**
+   Next.js 16 đổi tên `middleware.ts` → `proxy.ts`. Thêm nữa, project có thư mục `src/`
+   thì Next tìm file ở `src/proxy.ts`; để ở gốc thì **không chạy và không báo lỗi gì**.
+   Triệu chứng: `/` trả 404 thay vì chuyển sang `/vi`, và cổng đăng nhập workspace
+   không hoạt động — nhưng `/vi` vẫn vào được bình thường nên rất dễ bỏ qua.
+2. **Font self-host từ npm, không dùng `next/font/google`.** `next/font` tải font từ
+   Google lúc *build*, nên máy build phải vào được `fonts.googleapis.com`. Ở đây dùng
+   `@fontsource/be-vietnam-pro`: không cần mạng lúc build, không request sang Google
+   lúc chạy. Đánh đổi: không có `<link rel=preload>` tự động như `next/font`.
+3. **Payload cần nằm ngoài `[locale]`.** Admin ở `src/app/(payload)/`, trang công khai ở
+   `src/app/[locale]/`. Segment tĩnh `/admin` thắng segment động `/[locale]`, và
+   `/admin` đã được loại khỏi matcher của proxy.
+
+## Workspace: thêm công cụ mới
+
+Đây là phần được thiết kế để sống lâu. **Thêm một công cụ = thêm một entry + một file.**
+
+```ts
+// src/modules/registry.ts
+{
+  id: "loudness",
+  name: { vi: "Loudness", en: "Loudness" },
+  summary: { vi: "...", en: "..." },
+  category: "video",
+  keywords: ["lufs", "loudness", "am thanh"],
+  Component: dynamic(() => import("./loudness/ui").then((m) => m.LoudnessTool)),
+}
+```
+
+Xong. Sidebar, bảng điều khiển, command palette ⌘K và router **đều đọc từ danh sách
+đó** — không phải sửa chỗ nào khác. Route `/workspace/[tool]` là một file duy nhất phục
+vụ mọi công cụ.
+
+Mỗi `Component` được `dynamic` import, nên JS của một công cụ chỉ tải khi mở đúng trang
+công cụ đó. ⌘K cũng chỉ tải khi bấm lần đầu.
+
+### Bốn công cụ đã có
+
+| Công cụ | Làm gì |
+|---|---|
+| **Timecode** | Đổi timecode ↔ frame ↔ giây thực, 9 frame rate, xử lý drop-frame đúng chuẩn SMPTE |
+| **Thông số giao file** | Thông số xuất cho YouTube / TikTok / Reels / màn LED, kèm checklist và link nguồn |
+| **Đặt tên file** | Sinh tên theo quy ước, bỏ dấu tiếng Việt tự động, kèm script rename hàng loạt |
+| **Dung lượng & thẻ nhớ** | Ước GB cần chuẩn bị, số thẻ mỗi máy, một thẻ quay được bao lâu |
+
+Phần toán timecode có **14 test đã pass**, gồm 36.000 mẫu round-trip qua cả 9 frame
+rate. Drop-frame là chỗ sai nhiều nhất: 29.97 bỏ 2 *số đếm* mỗi phút (59.94 bỏ 4), trừ
+các phút chia hết cho 10 — không hề mất hình. Mốc để kiểm: frame 1800 ở 29.97 DF phải
+ra `00:01:00;02`, và `01:00:00;00` phải là frame 107892.
+
+Số liệu nền tảng trong công cụ delivery lấy từ trang hỗ trợ chính thức của YouTube
+(bảng bitrate SDR) và khuyến nghị của TikTok/Instagram, **có ghi nguồn ngay trong giao
+diện**. Thông số nền tảng thay đổi theo thời gian — trước đợt giao file quan trọng, mở
+link nguồn đối chiếu lại.
+
+## Admin: Payload CMS v3
+
+`/admin`. Lần đầu vào sẽ yêu cầu tạo user đầu tiên.
+
+Ba collection: **Projects**, **Media**, **Users**.
+
+Lý do chọn Payload thay vì tự viết admin nằm ở `localized: true`: mỗi field gắn cờ đó
+tự động có hai bản vi/en trong admin, chuyển qua lại bằng bộ chọn locale ở góc. Tự viết
+phần này mất vài tuần.
+
+Collection Projects có draft/version, tabs tách nội dung case study khỏi phần thông tin,
+và `Media` tự cắt sẵn ba kích thước (540 / 1080 / 2160 px, WebP) để không bao giờ đẩy
+ảnh 4K xuống điện thoại. Field `alt` là **bắt buộc**.
+
+### Đổi sang Postgres khi deploy
+
+Hiện dùng SQLite để chạy được ngay không cần dịch vụ ngoài. Khi deploy:
+
+```bash
+npm i @payloadcms/db-postgres
+```
+
+```ts
+// src/payload.config.ts
+import { postgresAdapter } from "@payloadcms/db-postgres";
+db: postgresAdapter({ pool: { connectionString: process.env.DATABASE_URI } }),
+```
+
+Dùng **connection string đã pool** của Neon. Serverless function sinh rất nhiều
+connection và sẽ làm cạn Postgres nếu dùng direct connection.
+
+### Và bắt buộc trước khi deploy lên Vercel
+
+Upload qua serverless function bị chặn ở **4.5 MB**. Phải thêm storage adapter với
+`clientUploads: true` để upload đi thẳng từ browser lên storage:
+
+```bash
+npm i @payloadcms/storage-s3     # trỏ vào Cloudflare R2 (tương thích S3, không phí egress)
+```
+
+Không làm bước này thì: chạy local hoàn hảo, deploy lên Vercel là ảnh 404 — vì
+filesystem của serverless là read-only và tạm thời.
 
 ## Ngân sách hiệu năng
 
-Kiểm trên 4G, máy tầm trung. Số này là ràng buộc, không phải mục tiêu mong đợi.
-
-| Chỉ số | Mục tiêu | Đã làm gì trong repo này |
+| Chỉ số | Mục tiêu | Đã làm gì |
 |---|---|---|
-| LCP (ảnh hero) | < 2,0 s | AVIF bật trong `next.config.ts`; chỉ một ảnh được `priority` |
-| INP | < 200 ms | Server Component mặc định; chỉ 3 file có `"use client"` |
-| CLS | < 0,1 | `aspect-ratio` trên mọi chỗ chứa ảnh (`PictureSlot`) |
+| LCP (ảnh hero) | < 2,0 s | AVIF bật trong `next.config.ts`, chỉ một ảnh `priority` |
+| INP | < 200 ms | Server Component mặc định; client chỉ ở đảo tương tác |
+| CLS | < 0,1 | `aspect-ratio` trên mọi chỗ chứa ảnh |
 | JS trang chủ | < 150 KB | Không thư viện animation; chuyển động bằng CSS |
-| Font | < 90 KB | `subsets: ["vietnamese", "latin"]`, 3 weight, self-host |
-| Showreel | **0 KB** | Facade: `showreel.tsx` chỉ nạp iframe khi người xem bấm |
+| Font | ~31 KB/weight | latin 20 KB + vietnamese 11 KB, unicode-range riêng |
+| Showreel | **0 KB** | Facade: iframe chỉ nạp khi người xem bấm |
 
-Chỗ đáng chú ý nhất là dòng cuối. Một embed YouTube thường kéo theo 500 KB – 1 MB
+Dòng cuối là đòn bẩy lớn nhất: một embed YouTube thường kéo theo 500 KB – 1 MB
 JavaScript ngay khi tải trang, dù không ai bấm play.
-
-Và `subsets: ["vietnamese", ...]` quan trọng hơn với tiếng Việt so với tiếng Anh: bộ dấu
-làm số glyph phình lên, không subset thì một file font dễ vượt 150 KB.
 
 ## Chuyển động
 
-Chỉ dùng `transform` và `opacity` — hai thuộc tính duy nhất trình duyệt đẩy hẳn sang GPU,
-không gây reflow. Tất cả nằm trong `globals.css`:
+Chỉ `transform` và `opacity` — hai thuộc tính duy nhất trình duyệt đẩy hẳn sang GPU,
+không gây reflow. Tất cả trong `globals.css`:
 
-- `.scene` + `.tilt` + `.lift` — thẻ dự án nghiêng 3D, ảnh bên trong nhô lên trước thẻ
-- `.rise` — hero xuất hiện lệch nhịp (60/140/220ms)
-- `.reveal` — hiện dần khi cuộn tới, bằng `animation-timeline: view()` thuần CSS,
-  không cần Intersection Observer
-- `viewTransitionName` trên ảnh bìa — ảnh dự án biến hình thành hero trang case study
+- `.scene` + `.tilt` + `.lift` — thẻ dự án nghiêng 3D, ảnh nhô lên trước thẻ
+- `.rise` — hero xuất hiện lệch nhịp 60/140/220 ms
+- `.reveal` — hiện dần khi cuộn, bằng `animation-timeline: view()` thuần CSS
+- `viewTransitionName` — ảnh dự án biến hình thành hero trang case study
 
 `prefers-reduced-motion: reduce` tắt sạch tất cả.
 
 ## Cấu trúc
 
 ```
-proxy.ts                    # định tuyến đa ngôn ngữ (Next 16)
-src/i18n/                   # routing, request, navigation
-src/messages/{vi,en}.json   # bản dịch
-src/content/projects.ts     # nội dung dự án — Phase 2 sẽ đọc từ Payload
-src/app/globals.css         # TOÀN BỘ token màu + chuyển động
+src/proxy.ts                 # định tuyến locale + cổng đăng nhập workspace
+src/payload.config.ts        # Payload: collection, localization, DB
+src/collections/             # Projects, Media, Users
+src/modules/registry.ts      # ĐĂNG KÝ CÔNG CỤ — thêm công cụ ở đây
+src/modules/<id>/            # một thư mục mỗi công cụ
+src/i18n/                    # routing, request, navigation
+src/messages/{vi,en}.json    # bản dịch
+src/content/projects.ts      # nội dung tạm, sẽ đọc từ Payload
+src/app/globals.css          # TOÀN BỘ token màu + chuyển động
 src/app/[locale]/
-  page.tsx                  # trang chủ
-  work/page.tsx             # danh sách dự án
-  work/[slug]/page.tsx      # case study
-src/components/
-  showreel.tsx              # client — facade pattern
-  theme-toggle.tsx          # client
-  locale-switch.tsx         # client
-  header.tsx, project-card.tsx, picture-slot.tsx   # server
+  page.tsx                   # trang chủ
+  work/[slug]/page.tsx       # case study
+  workspace/[tool]/page.tsx  # MỘT route cho mọi công cụ
+  login/page.tsx
+src/app/(payload)/           # admin Payload, nằm ngoài [locale]
+src/app/manifest.ts          # PWA — cài được lên máy, công cụ chạy offline
 ```
 
 **Đổi màu cả web** thì sửa `@theme` trong `globals.css`, không sửa trong component.
 Tỉ số tương phản của từng cặp màu ghi ngay trong file đó.
 
-## Chưa có, theo đúng lộ trình
+## Còn để trống, cần bạn điền
 
-- **Ảnh thật.** `PictureSlot` là chỗ chờ; trong file có sẵn đoạn `next/image` đúng props.
-- **Phase 2 — Payload CMS v3** + storage S3/R2 với `clientUploads: true` (Vercel chặn
-  body 4.5MB nên bắt buộc).
-- **Phase 3 — workspace**: auth, module registry, ⌘K, PWA.
-- **Phase 4 — công cụ**: timecode → lõi Client/Project → trang review client → hoá đơn.
+Những chỗ `[...]` là chỗ không có dữ liệu thật, cố tình không bịa:
+
+- `src/messages/{vi,en}.json` → `about.p1` (đoạn giới thiệu bản thân)
+- `src/content/projects.ts` → `period`, `deliverable` từng dự án
+- `src/app/[locale]/work/[slug]/page.tsx` → nội dung bốn phần bối cảnh / vấn đề /
+  tôi đã làm gì / kết quả — hoặc nhập thẳng trong `/admin` rồi đọc từ Payload
+- Ảnh: `PictureSlot` là chỗ chờ, trong file có sẵn đoạn `next/image` đúng props
+- Nút tải CV chưa trỏ vào file thật
+
+## Việc tiếp theo
+
+1. **Nối trang công khai vào Payload** thay cho `src/content/projects.ts`
+2. **Storage adapter + `clientUploads: true`** trước khi deploy
+3. **Trang review cho client** — comment theo timecode, link có hạn. Đây là món giá trị
+   nhất còn lại: vừa là công cụ, vừa gây ấn tượng với client, vừa là case study
+4. **Báo giá / hoá đơn** — dựng trên cùng dữ liệu Client/Project
 
 ## Quan hệ với `portfolio-fe/`
 
-Thư mục này là bản v2, nằm song song chứ không thay thế `portfolio-fe/`. Khác biệt chính
-so với bản cũ:
+Thư mục này là bản v2, nằm song song chứ không thay thế `portfolio-fe/`.
 
-| | `portfolio-fe` (cũ) | `portfolio-v2` (bản này) |
+| | `portfolio-fe` (cũ) | `portfolio-v2` |
 |---|---|---|
-| Next.js | 15.5 | 16.5 — `middleware.ts` → `proxy.ts` |
-| Định tuyến locale | cookie + `/api/set-locale` | tiền tố URL `/vi`, `/en` → hreflang, sitemap theo locale |
-| Animation | framer-motion (~35–60 KB) | CSS transform/opacity (0 KB) |
-| Dependency | ~45 gói | 4 gói runtime |
-| Nội dung dự án | nằm trong component | `src/content/projects.ts`, tách sẵn để chuyển sang Payload |
-| Token màu | `styles/globals.css` + `tailwind.config.js` | `@theme` trong Tailwind v4, ghi kèm tỉ số tương phản |
+| Next.js | 15.5 | 16.5 |
+| Đổi ngôn ngữ | cookie + `/api/set-locale` | tiền tố URL `/vi`, `/en` |
+| Animation | framer-motion | CSS transform/opacity, 0 KB |
+| Admin nội dung | không có | Payload CMS v3 |
+| Công cụ | không có | 4, có khung thêm tiếp |
 
-Hai điều phát hiện khi đọc `portfolio-fe/` và đã sửa ở bản này:
-
-1. **Email sai chính tả.** `src/messages/*.json` của bản cũ ghi `hphann.205@gmal.com`
-   — thiếu chữ `i` trong `gmail`. Khách bấm vào là mail không tới. Bản này dùng
-   `hphann.205@gmail.com`. Nên sửa cả bản cũ nếu nó còn đang chạy.
-2. **Trang resume còn trống** ("đang được phát triển"). Bản này có nút tải CV nhưng
-   chưa trỏ vào file thật — cần một bản PDF, hoặc dựng CV từ cùng nguồn dữ liệu với
-   trang web để không phải cập nhật hai nơi.
-
-## Nội dung còn để trống, cần bạn điền
-
-Những chỗ trong ngoặc vuông `[...]` là chỗ tôi không có dữ liệu thật và không muốn bịa:
-
-- `src/messages/{vi,en}.json` → `about.p1`
-- `src/content/projects.ts` → `period`, `deliverable` của từng dự án
-- `src/app/[locale]/work/[slug]/page.tsx` → nội dung bốn phần bối cảnh / vấn đề /
-  tôi đã làm gì / kết quả
+**Một lỗi trong bản cũ nên sửa:** `src/messages/*.json` của `portfolio-fe` ghi email là
+`hphann.205@gmal.com` — thiếu chữ `i` trong `gmail`. Khách bấm vào là mail không tới.
+Bản này dùng `hphann.205@gmail.com`.

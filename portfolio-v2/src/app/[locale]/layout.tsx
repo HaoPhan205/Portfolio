@@ -1,22 +1,29 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import "@fontsource/be-vietnam-pro/latin-400.css";
+import "@fontsource/be-vietnam-pro/vietnamese-400.css";
+import "@fontsource/be-vietnam-pro/latin-500.css";
+import "@fontsource/be-vietnam-pro/vietnamese-500.css";
+import "@fontsource/be-vietnam-pro/latin-700.css";
+import "@fontsource/be-vietnam-pro/vietnamese-700.css";
 import "../globals.css";
 
 /**
- * subsets vietnamese + latin la diem quan trong nhat o day:
- * bo dau tieng Viet lam so glyph phinh len, khong subset thi file font
- * de vuot 150 KB. next/font self-host nen khong co request sang Google.
+ * Font self-host hoan toan tu goi npm @fontsource/be-vietnam-pro.
+ *
+ * Vi sao khong dung next/font/google: next/font tai font tu Google luc BUILD,
+ * nen may build phai vao duoc fonts.googleapis.com. Cach nay khong can mang
+ * luc build, va khong co request nao sang Google luc chay.
+ *
+ * Moi file CSS duoi day mang unicode-range rieng, nen trinh duyet chi tai
+ * subset no that su can. Dung luong thuc te mot weight:
+ *   latin 20 KB + vietnamese 11 KB = 31 KB
+ * Trang tieng Viet dung ca hai subset, vi chu cai ASCII nam o subset latin
+ * con cac chu co dau nam o subset vietnamese.
  */
-const beVietnamPro = Be_Vietnam_Pro({
-  subsets: ["vietnamese", "latin"],
-  weight: ["400", "500", "700"],
-  display: "swap",
-  variable: "--font-sans",
-});
 
 export const metadata: Metadata = {
   title: "Eric Phan — Frontend developer, dựng phim, quay",
@@ -56,11 +63,11 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className={beVietnamPro.variable} suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="font-[family-name:var(--font-sans)]">
+      <body>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

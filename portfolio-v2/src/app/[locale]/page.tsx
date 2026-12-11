@@ -80,7 +80,7 @@ function Home() {
         </section>
 
         <section
-          id="tools"
+          id="skills"
           className="border-y border-[var(--border)] bg-[var(--surface)] px-6 py-22 md:px-20"
         >
           <div className="mx-auto max-w-[1280px]">

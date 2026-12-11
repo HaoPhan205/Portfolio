@@ -32,6 +32,10 @@
   --color-mute-light: #4a5c5e; /* 6,7:1 */
 
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --font-sans:
+    "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
 }
 
 @layer base {
@@ -60,6 +64,7 @@
   }
 
   body {
+    font-family: var(--font-sans);
     background: var(--bg);
     color: var(--fg);
     -webkit-font-smoothing: antialiased;

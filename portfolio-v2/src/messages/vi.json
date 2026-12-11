@@ -73,5 +73,18 @@
     "address": "Thủ Đức, TP. Hồ Chí Minh",
     "github": "GitHub",
     "facebook": "Facebook"
+  },
+  "workspace": {
+    "title": "Workspace",
+    "dashboard": "Bảng điều khiển",
+    "dashboardLead": "Các công cụ tôi dùng thật trong lúc làm việc. Tất cả tính toán chạy ngay trên máy bạn, không gửi dữ liệu đi đâu, nên vẫn dùng được khi mất mạng.",
+    "registryNote": "Thêm một công cụ mới = thêm một entry trong src/modules/registry.ts và một file component. Sidebar, bảng điều khiển, ⌘K và router đều đọc từ danh sách đó, không phải sửa chỗ nào khác.",
+    "backToSite": "Về trang công khai",
+    "loginTitle": "Vào workspace",
+    "loginLead": "Khu vực này riêng tư. Trang portfolio công khai không cần đăng nhập.",
+    "password": "Mật khẩu",
+    "loginSubmit": "Vào",
+    "loginError": "Mật khẩu không đúng.",
+    "loginNote": "Bản demo dùng một mật khẩu duy nhất đặt trong biến môi trường WORKSPACE_PASSWORD (mặc định: demo). Phase 2 sẽ thay bằng auth của Payload, có người dùng và phân quyền thật."
   }
 }

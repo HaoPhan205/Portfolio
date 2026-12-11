@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Eric Phan">
+  <rect width="512" height="512" rx="112" fill="#0B1113"/>
+  <rect x="96" y="150" width="236" height="150" rx="18" fill="#123033"/>
+  <path d="M352 196l64-38v196l-64-38z" fill="#2DD4BF"/>
+  <rect x="96" y="150" width="236" height="150" rx="18" fill="none" stroke="#2DD4BF" stroke-width="16"/>
+  <circle cx="214" cy="225" r="30" fill="#2DD4BF"/>
+  <rect x="96" y="352" width="140" height="22" rx="11" fill="#2DD4BF"/>
+  <rect x="256" y="352" width="76" height="22" rx="11" fill="#1F5F5A"/>
+</svg>

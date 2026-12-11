@@ -18,7 +18,7 @@ export function Header() {
         <Link href="/#about" className="text-[var(--mute)] transition-colors hover:text-[var(--fg)]">
           {t("about")}
         </Link>
-        <Link href="/#tools" className="text-[var(--mute)] transition-colors hover:text-[var(--fg)]">
+        <Link href="/workspace" className="text-[var(--mute)] transition-colors hover:text-[var(--fg)]">
           {t("tools")}
         </Link>
         <Link href="/#contact" className="text-[var(--mute)] transition-colors hover:text-[var(--fg)]">

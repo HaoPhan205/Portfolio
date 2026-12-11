@@ -73,5 +73,18 @@
     "address": "Thu Duc, Ho Chi Minh City",
     "github": "GitHub",
     "facebook": "Facebook"
+  },
+  "workspace": {
+    "title": "Workspace",
+    "dashboard": "Dashboard",
+    "dashboardLead": "The tools I actually use while working. Every calculation runs on your own machine and nothing is sent anywhere, so they keep working offline.",
+    "registryNote": "Adding a tool = one entry in src/modules/registry.ts plus one component file. The sidebar, dashboard, ⌘K palette and router all read from that list — nothing else to touch.",
+    "backToSite": "Back to the public site",
+    "loginTitle": "Enter the workspace",
+    "loginLead": "This area is private. The public portfolio needs no login.",
+    "password": "Password",
+    "loginSubmit": "Enter",
+    "loginError": "Wrong password.",
+    "loginNote": "This demo uses a single password from the WORKSPACE_PASSWORD environment variable (default: demo). Phase 2 replaces it with Payload auth, with real users and roles."
   }
 }
