@@ -1,0 +1,77 @@
+{
+  "nav": {
+    "work": "Dự án",
+    "about": "Về tôi",
+    "tools": "Công cụ",
+    "contact": "Liên hệ",
+    "toTop": "Về đầu trang",
+    "menu": "Mở menu",
+    "toLight": "Chuyển sang nền sáng",
+    "toDark": "Chuyển sang nền tối"
+  },
+  "hero": {
+    "eyebrow": "Frontend Developer · Dựng phim · Quay · Ảnh",
+    "titleLine1": "Tôi dựng web và dựng phim,",
+    "titleLine2": "bằng cùng một cách nghĩ.",
+    "lead": "Frontend developer ở TP. Hồ Chí Minh, đồng thời quay và dựng cho thương hiệu, sự kiện. Tôi lo cả phần code và phần hình — và viết công cụ để làm hai việc đó nhanh hơn.",
+    "watchReel": "Xem showreel",
+    "downloadCv": "Tải CV (PDF)",
+    "availability": "Đang nhận dự án tự do · Thủ Đức, TP. Hồ Chí Minh"
+  },
+  "reel": {
+    "title": "Showreel 2026",
+    "duration": "1:48",
+    "play": "Phát showreel 2026",
+    "poster": "Khung poster showreel",
+    "note": "Trình phát chỉ tải về khi bạn bấm."
+  },
+  "work": {
+    "heading": "Dự án chọn lọc",
+    "all": "Xem tất cả",
+    "cover": "Ảnh bìa dự án",
+    "context": "Bối cảnh",
+    "problem": "Vấn đề",
+    "whatIDid": "Tôi đã làm gì",
+    "result": "Kết quả",
+    "info": "Thông tin dự án",
+    "client": "Khách hàng",
+    "role": "Vai trò",
+    "period": "Thời gian",
+    "tools": "Công cụ",
+    "deliverable": "Bản giao",
+    "backToWork": "Tất cả dự án",
+    "next": "Dự án tiếp theo",
+    "viewProject": "Xem dự án",
+    "beforeAfter": "Trước và sau xử lý màu",
+    "before": "Trước",
+    "after": "Sau"
+  },
+  "skills": {
+    "heading": "Tôi làm được gì",
+    "lead": "Năm việc này thường đi cùng nhau trong một dự án, nên tôi nhận cả gói hoặc từng phần.",
+    "edit": "Dựng phim",
+    "editNote": "Premiere, After Effects, DaVinci",
+    "film": "Quay",
+    "filmNote": "Sự kiện, phỏng vấn, sản phẩm",
+    "photo": "Chụp ảnh",
+    "photoNote": "Chân dung, hậu trường, không gian",
+    "content": "Nội dung",
+    "contentNote": "Kịch bản, caption, lịch đăng",
+    "code": "Frontend",
+    "codeNote": "React, Next.js, TypeScript, Tailwind"
+  },
+  "about": {
+    "heading": "Về tôi",
+    "p1": "[Hai đến ba câu về bạn: học ở đâu, bắt đầu làm web và làm video từ khi nào, điều gì nối hai việc đó lại với nhau.]",
+    "p2": "Ngoài giờ dựng, tôi viết công cụ cho chính mình: tính timecode, checklist thông số xuất, trang review cho khách. Cái nào dùng được thì tôi để công khai trên GitHub."
+  },
+  "contact": {
+    "heading": "Làm việc cùng nhau",
+    "lead": "Gửi cho tôi brief, thời hạn và ngân sách dự kiến. Tôi phản hồi trong 24 giờ.",
+    "email": "hphann.205@gmail.com",
+    "phone": "0354 019 580",
+    "address": "Thủ Đức, TP. Hồ Chí Minh",
+    "github": "GitHub",
+    "facebook": "Facebook"
+  }
+}

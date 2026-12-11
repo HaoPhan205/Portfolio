@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ---------------------------------------------------------------
+   Token — khop voi artboard "Token & ngan sach hieu nang".
+   Doi mau o day la doi ca web, khong sua trong component.
+   So trong ngoac la ti so tuong phan so voi nen cua chinh theme do.
+   --------------------------------------------------------------- */
+@theme {
+  --color-ink-950: #0b1113;
+  --color-ink-900: #0e1618;
+  --color-ink-850: #101a1b;
+  --color-ink-800: #121a1c;
+  --color-ink-700: #1a2426;
+  --color-ink-600: #1f2b2e;
+  --color-ink-500: #243133;
+  --color-ink-400: #2c3a3c;
+
+  --color-teal-300: #5eead4;
+  --color-teal-400: #2dd4bf; /* tren nen toi: 10,2:1 */
+  --color-teal-700: #0f766e; /* tren nen sang: 5,2:1 */
+
+  --color-paper-50: #f7fafa;
+  --color-paper-100: #ffffff;
+  --color-paper-300: #dce5e5;
+
+  --color-fg-dark: #e8efef; /* 16,4:1 */
+  --color-mute-dark: #94a7a9; /* 7,6:1 */
+  --color-faint-dark: #7e9193;
+  --color-fg-light: #0b1113; /* 16,4:1 */
+  --color-mute-light: #4a5c5e; /* 6,7:1 */
+
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@layer base {
+  :root {
+    --bg: var(--color-paper-50);
+    --surface: var(--color-paper-100);
+    --border: var(--color-paper-300);
+    --fg: var(--color-fg-light);
+    --mute: var(--color-mute-light);
+    --accent: var(--color-teal-700);
+    --on-accent: #ffffff;
+  }
+
+  .dark {
+    --bg: var(--color-ink-950);
+    --surface: var(--color-ink-850);
+    --border: var(--color-ink-600);
+    --fg: var(--color-fg-dark);
+    --mute: var(--color-mute-dark);
+    --accent: var(--color-teal-400);
+    --on-accent: #06211e;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Chuyen dong: chi transform va opacity -> chay tren GPU, 0 KB JS.
+   --------------------------------------------------------------- */
+@layer utilities {
+  .scene {
+    perspective: 1100px;
+  }
+
+  .tilt {
+    transition:
+      transform 0.5s var(--ease-out-soft),
+      box-shadow 0.5s var(--ease-out-soft);
+    transform-style: preserve-3d;
+  }
+
+  .scene:hover .tilt {
+    transform: rotateX(4deg) rotateY(-8deg) translateZ(20px);
+    box-shadow: 0 32px 68px -22px rgb(0 0 0 / 0.55);
+  }
+
+  .lift {
+    transition: transform 0.5s var(--ease-out-soft);
+  }
+
+  .scene:hover .lift {
+    transform: translateZ(36px) scale(1.03);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .rise {
+    animation: rise 0.85s var(--ease-out-soft) both;
+  }
+
+  /* Hien dan khi cuon toi — CSS thuan, khong Intersection Observer */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise 0.9s var(--ease-out-soft) both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 28%;
+    }
+  }
+
+  @keyframes slide {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .marquee {
+    display: flex;
+    width: max-content;
+    animation: slide 30s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .tilt,
+  .lift,
+  .rise,
+  .reveal,
+  .marquee {
+    animation: none !important;
+    transition: none !important;
+  }
+  .scene:hover .tilt,
+  .scene:hover .lift {
+    transform: none !important;
+  }
+}
