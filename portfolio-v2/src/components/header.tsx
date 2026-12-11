@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { AccountChip } from "./account-chip";
 import { LocaleSwitch } from "./locale-switch";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -31,6 +32,7 @@ export function Header() {
       <div className="flex items-center gap-2.5">
         <LocaleSwitch />
         <ThemeToggle />
+        <AccountChip />
       </div>
     </header>
   );
