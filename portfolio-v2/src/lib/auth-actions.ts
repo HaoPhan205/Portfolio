@@ -1,0 +1,97 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { getPayload } from "payload";
+import { login, logout } from "@payloadcms/next/auth";
+import config from "@payload-config";
+import { HINT_COOKIE, SESSION_SECONDS, safeNext } from "./auth-config";
+import { displayName, getSessionUser } from "./auth";
+
+export type LoginState = { error: "invalid" | "locked" | "missing" | "unknown" | null; email: string };
+
+async function setHint(name: string) {
+  (await cookies()).set(HINT_COOKIE, name, {
+    httpOnly: false,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: SESSION_SECONDS,
+  });
+}
+
+async function clearHint() {
+  (await cookies()).delete(HINT_COOKIE);
+}
+
+/**
+ * Dang nhap bang tai khoan Payload. login() cua @payloadcms/next/auth tu:
+ * kiem mat khau, dem so lan sai / khoa tai khoan, tao session trong DB va
+ * dat cookie payload-token (httpOnly).
+ */
+export async function loginAction(_prev: LoginState, form: FormData): Promise<LoginState> {
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const password = String(form.get("password") ?? "");
+  const locale = form.get("locale") === "en" ? "en" : "vi";
+  const next = safeNext(form.get("next"), locale);
+
+  if (!email || !password) return { error: "missing", email };
+
+  try {
+    const result = await login({ collection: "users", config, email, password });
+    const user = result.user as unknown as { name?: string; email: string };
+    await setHint(displayName({ name: user.name ?? null, email: user.email }));
+  } catch (err) {
+    const name = (err as { name?: string })?.name;
+    // Khong phan biet "sai email" voi "sai mat khau" -> khong lo email nao co tai khoan.
+    if (name === "AuthenticationError") return { error: "invalid", email };
+    if (name === "LockedAuth") return { error: "locked", email };
+    console.error("[auth] login failed", err);
+    return { error: "unknown", email };
+  }
+
+  // redirect() nem ra mot exception dac biet -> phai nam ngoai try.
+  redirect(next);
+}
+
+/** Dang xuat thiet bi nay, hoac moi thiet bi neu all = true. */
+export async function logoutAction(form: FormData) {
+  const locale = form.get("locale") === "en" ? "en" : "vi";
+  const all = form.get("all") === "1";
+  await logout({ config, allSessions: all });
+  await clearHint();
+  redirect(`/${locale}/login?out=${all ? "all" : "1"}`);
+}
+
+/** Thu hoi mot phien cu the (vd. may tinh quen dang xuat o quan cafe). */
+export async function revokeSessionAction(form: FormData) {
+  const locale = form.get("locale") === "en" ? "en" : "vi";
+  const sid = String(form.get("sid") ?? "");
+  const user = await getSessionUser();
+  if (!user) redirect(`/${locale}/login`);
+
+  if (sid === user.sid) {
+    await logout({ config });
+    await clearHint();
+    redirect(`/${locale}/login?out=1`);
+  }
+
+  // Cung cach logoutOperation cua Payload xoa session: sua thang mang
+  // sessions, giu nguyen updatedAt.
+  const payload = await getPayload({ config });
+  const doc = (await payload.db.findOne({
+    collection: "users",
+    where: { id: { equals: user.id } },
+  })) as (Record<string, unknown> & { sessions?: { id: string }[] }) | null;
+  if (doc) {
+    doc.sessions = (doc.sessions ?? []).filter((s) => s.id !== sid);
+    doc.updatedAt = null;
+    await payload.db.updateOne({
+      collection: "users",
+      id: user.id,
+      data: doc,
+      returning: false,
+    });
+  }
+  redirect(`/${locale}/workspace/account?revoked=1`);
+}

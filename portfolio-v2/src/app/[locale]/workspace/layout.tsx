@@ -1,5 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
+import { AccountMenu } from "@/components/account-menu";
+import { getSessionUser } from "@/lib/auth";
 import { PaletteMount } from "@/components/palette-mount";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CATEGORY_LABEL, MODULES, type ModuleCategory } from "@/modules/registry";
@@ -17,6 +19,11 @@ export default async function WorkspaceLayout({
   setRequestLocale(locale);
   const t = await getTranslations("workspace");
   const lang = locale as "vi" | "en";
+
+  // Lop 2 cua cong dang nhap: proxy da kiem chu ky JWT, o day Payload kiem
+  // them session con song trong DB (chua bi dang xuat / thu hoi).
+  const user = await getSessionUser();
+  if (!user) return redirect({ href: "/login", locale });
 
   const groups = ORDER.map((category) => ({
     category,
@@ -39,6 +46,7 @@ export default async function WorkspaceLayout({
           {t("backToSite")}
         </Link>
         <ThemeToggle />
+        <AccountMenu user={user} locale={locale} />
       </header>
 
       <div className="flex grow flex-wrap items-start">

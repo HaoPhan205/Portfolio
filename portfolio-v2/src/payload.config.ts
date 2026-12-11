@@ -7,6 +7,7 @@ import sharp from "sharp";
 import { Media } from "./collections/Media";
 import { Projects } from "./collections/Projects";
 import { Users } from "./collections/Users";
+import { PAYLOAD_SECRET } from "./lib/auth-config";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -17,7 +18,7 @@ export default buildConfig({
   },
   collections: [Projects, Media, Users],
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || "doi-bien-nay-truoc-khi-deploy",
+  secret: PAYLOAD_SECRET,
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
 
   /**

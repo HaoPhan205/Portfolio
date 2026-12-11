@@ -21,8 +21,8 @@ npm run dev
 ```
 
 - Trang công khai: http://localhost:3000/vi
-- Workspace: http://localhost:3000/vi/workspace — mật khẩu mặc định `demo`
-- Admin: http://localhost:3000/admin — lần đầu vào sẽ yêu cầu tạo user
+- Admin: http://localhost:3000/admin — lần đầu vào sẽ yêu cầu tạo user (user đầu tiên tự là **owner**)
+- Workspace: http://localhost:3000/vi/workspace — đăng nhập bằng chính tài khoản đó
 
 Bản production: `npm run build && npm start`
 
@@ -54,6 +54,39 @@ là vỡ build. Nâng cấp có chủ đích, kiểm bản tương thích của 
 3. **Payload cần nằm ngoài `[locale]`.** Admin ở `src/app/(payload)/`, trang công khai ở
    `src/app/[locale]/`. Segment tĩnh `/admin` thắng segment động `/[locale]`, và
    `/admin` đã được loại khỏi matcher của proxy.
+
+## Đăng nhập và phiên
+
+Một tài khoản Payload dùng chung cho `/admin` và workspace. Không còn mật khẩu chung
+`WORKSPACE_PASSWORD`.
+
+| | |
+|---|---|
+| Phiên | JWT `payload-token`, httpOnly, SameSite=Lax, Secure khi production, sống **7 ngày** |
+| Thu hồi | Mỗi lần đăng nhập là một session lưu trong DB (`useSessions`). Đăng xuất = xoá session, token cũ vô hiệu ngay cả khi còn hạn |
+| Sai mật khẩu | 5 lần → khoá **15 phút**, Payload tự đếm và tự mở |
+| Vai trò | `owner`: toàn quyền, quản lý tài khoản khác. `editor`: vào workspace + admin, chỉ sửa được tài khoản của mình, không tự đổi vai trò |
+
+**Hai lớp kiểm tra**
+
+1. `src/proxy.ts` xác minh chữ ký và hạn của JWT (dùng `jose`, không chạm DB). Chặn
+   cookie tự chế và token ký bằng khoá khác, chuyển sang `/login?next=…`.
+2. `src/app/[locale]/workspace/layout.tsx` gọi `payload.auth()`: kiểm thêm session còn
+   trong DB hay đã bị thu hồi. Vì vậy các trang workspace render động, không còn tĩnh.
+
+Proxy **không** tự chuyển `/login` → workspace dựa trên JWT, vì token còn chữ ký đúng
+nhưng session đã bị thu hồi sẽ thành vòng lặp với layout. Trang login tự kiểm đầy đủ.
+
+**Giao diện**
+
+- Header công khai: nút chìa khoá (chưa đăng nhập) hoặc chip tên (đã đăng nhập). Trang
+  công khai vẫn tĩnh: trạng thái đọc từ cookie gợi ý `ep_user` (không httpOnly, chỉ chứa
+  tên, không có quyền gì). Proxy giữ nó khớp với JWT thật.
+- Workspace: menu tài khoản (Tài khoản, Trang quản trị, Đăng xuất, Đăng xuất mọi thiết bị).
+- `/workspace/account`: hồ sơ + danh sách phiên đang hoạt động, thu hồi từng thiết bị.
+
+**Trước khi deploy:** đặt `PAYLOAD_SECRET` thành chuỗi ngẫu nhiên (`openssl rand -hex 32`).
+Để mặc định thì ai đọc được repo cũng ký được JWT giả. Đổi secret = mọi phiên mất hiệu lực.
 
 ## Workspace: thêm công cụ mới
 
@@ -188,7 +221,8 @@ vẽ một khung đứng yên; Motion chỉ còn fade.
 ## Cấu trúc
 
 ```
-src/proxy.ts                 # định tuyến locale + cổng đăng nhập workspace
+src/proxy.ts                 # định tuyến locale + kiểm chữ ký JWT trước workspace
+src/lib/auth*.ts             # đọc phiên, đăng nhập/đăng xuất/thu hồi phiên
 src/payload.config.ts        # Payload: collection, localization, DB
 src/collections/             # Projects, Media, Users
 src/modules/registry.ts      # ĐĂNG KÝ CÔNG CỤ — thêm công cụ ở đây
