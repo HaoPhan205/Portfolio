@@ -1,0 +1,90 @@
+{
+  "nav": {
+    "work": "Work",
+    "about": "About",
+    "tools": "Tools",
+    "contact": "Contact",
+    "toTop": "Back to top",
+    "menu": "Open menu",
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "hero": {
+    "eyebrow": "Frontend Developer · Editing · Filming · Photo",
+    "titleLine1": "I build websites and cut films",
+    "titleLine2": "with the same way of thinking.",
+    "lead": "Frontend developer in Ho Chi Minh City, shooting and editing for brands and live events. I own both the code and the picture — and build the tools that make both faster.",
+    "watchReel": "Watch showreel",
+    "downloadCv": "Download CV (PDF)",
+    "availability": "Available for freelance · Thu Duc, Ho Chi Minh City"
+  },
+  "reel": {
+    "title": "Showreel 2026",
+    "duration": "1:48",
+    "play": "Play showreel 2026",
+    "poster": "Showreel poster frame",
+    "note": "The player only downloads when you press play."
+  },
+  "work": {
+    "heading": "Selected work",
+    "all": "View all",
+    "cover": "Project cover",
+    "context": "Context",
+    "problem": "The problem",
+    "whatIDid": "What I did",
+    "result": "Result",
+    "info": "Project info",
+    "client": "Client",
+    "role": "Role",
+    "period": "Timeline",
+    "tools": "Tools",
+    "deliverable": "Delivered",
+    "backToWork": "All projects",
+    "next": "Next project",
+    "viewProject": "View project",
+    "beforeAfter": "Before and after grade",
+    "before": "Before",
+    "after": "After"
+  },
+  "skills": {
+    "heading": "What I do",
+    "lead": "These five usually travel together on one project, so I take the whole thing or any part of it.",
+    "edit": "Editing",
+    "editNote": "Premiere, After Effects, DaVinci",
+    "film": "Filming",
+    "filmNote": "Events, interviews, product",
+    "photo": "Photography",
+    "photoNote": "Portrait, behind the scenes, spaces",
+    "content": "Content",
+    "contentNote": "Scripts, captions, posting schedule",
+    "code": "Frontend",
+    "codeNote": "React, Next.js, TypeScript, Tailwind"
+  },
+  "about": {
+    "heading": "About",
+    "p1": "[Two or three sentences: where you studied, when you started building web and shooting video, what connects the two.]",
+    "p2": "Outside edit hours I write tools for myself: timecode maths, delivery spec checklists, a client review page. Whatever turns out useful goes public on GitHub."
+  },
+  "contact": {
+    "heading": "Let's work together",
+    "lead": "Send me the brief, the deadline and a rough budget. I reply within 24 hours.",
+    "email": "hphann.205@gmail.com",
+    "phone": "0354 019 580",
+    "address": "Thu Duc, Ho Chi Minh City",
+    "github": "GitHub",
+    "facebook": "Facebook"
+  },
+  "workspace": {
+    "title": "Workspace",
+    "dashboard": "Dashboard",
+    "dashboardLead": "The tools I actually use while working. Every calculation runs on your own machine and nothing is sent anywhere, so they keep working offline.",
+    "registryNote": "Adding a tool = one entry in src/modules/registry.ts plus one component file. The sidebar, dashboard, ⌘K palette and router all read from that list — nothing else to touch.",
+    "backToSite": "Back to the public site",
+    "loginTitle": "Enter the workspace",
+    "loginLead": "This area is private. The public portfolio needs no login.",
+    "password": "Password",
+    "loginSubmit": "Enter",
+    "loginError": "Wrong password.",
+    "loginNote": "This demo uses a single password from the WORKSPACE_PASSWORD environment variable (default: demo). Phase 2 replaces it with Payload auth, with real users and roles."
+  }
+}
