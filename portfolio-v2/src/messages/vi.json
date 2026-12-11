@@ -16,7 +16,9 @@
     "lead": "Frontend developer ở TP. Hồ Chí Minh, đồng thời quay và dựng cho thương hiệu, sự kiện. Tôi lo cả phần code và phần hình — và viết công cụ để làm hai việc đó nhanh hơn.",
     "watchReel": "Xem showreel",
     "downloadCv": "Tải CV (PDF)",
-    "availability": "Đang nhận dự án tự do · Thủ Đức, TP. Hồ Chí Minh"
+    "availability": "Đang nhận dự án tự do · Thủ Đức, TP. Hồ Chí Minh",
+    "contactCta": "Liên hệ làm việc",
+    "scroll": "Cuộn xuống"
   },
   "reel": {
     "title": "Showreel 2026",
@@ -58,7 +60,8 @@
     "content": "Nội dung",
     "contentNote": "Kịch bản, caption, lịch đăng",
     "code": "Frontend",
-    "codeNote": "React, Next.js, TypeScript, Tailwind"
+    "codeNote": "React, Next.js, TypeScript, Tailwind",
+    "toolbelt": "Công cụ hằng ngày"
   },
   "about": {
     "heading": "Về tôi",
@@ -86,5 +89,9 @@
     "loginSubmit": "Vào",
     "loginError": "Mật khẩu không đúng.",
     "loginNote": "Bản demo dùng một mật khẩu duy nhất đặt trong biến môi trường WORKSPACE_PASSWORD (mặc định: demo). Phase 2 sẽ thay bằng auth của Payload, có người dùng và phân quyền thật."
+  },
+  "footer": {
+    "builtWith": "Next.js · Three.js · WebGL",
+    "toTop": "Về đầu trang"
   }
 }

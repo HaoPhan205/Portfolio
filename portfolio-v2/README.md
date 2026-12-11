@@ -147,24 +147,43 @@ filesystem của serverless là read-only và tạm thời.
 | LCP (ảnh hero) | < 2,0 s | AVIF bật trong `next.config.ts`, chỉ một ảnh `priority` |
 | INP | < 200 ms | Server Component mặc định; client chỉ ở đảo tương tác |
 | CLS | < 0,1 | `aspect-ratio` trên mọi chỗ chứa ảnh |
-| JS trang chủ | < 150 KB | Không thư viện animation; chuyển động bằng CSS |
+| JS trang chủ | đo được 239 KB gzip (trước đợt 3D: 192 KB) | Motion (LazyMotion) + Lenis ~47 KB; three.js **không** nằm ở đây |
+| Cảnh 3D hero | 238 KB gzip, tải sau | `requestIdleCallback` sau khi trang vẽ xong, dừng render khi cuộn khỏi hero |
 | Font | ~31 KB/weight | latin 20 KB + vietnamese 11 KB, unicode-range riêng |
 | Showreel | **0 KB** | Facade: iframe chỉ nạp khi người xem bấm |
 
 Dòng cuối là đòn bẩy lớn nhất: một embed YouTube thường kéo theo 500 KB – 1 MB
 JavaScript ngay khi tải trang, dù không ai bấm play.
 
-## Chuyển động
+## Chuyển động và 3D
 
-Chỉ `transform` và `opacity` — hai thuộc tính duy nhất trình duyệt đẩy hẳn sang GPU,
-không gây reflow. Tất cả trong `globals.css`:
+**Thư viện:** `three` + `@react-three/fiber` (cảnh 3D), `motion` (chữ, nút, lưới),
+`lenis` (cuộn mượt). Phần còn lại vẫn là CSS `transform`/`opacity` trong `globals.css`.
 
-- `.scene` + `.tilt` + `.lift` — thẻ dự án nghiêng 3D, ảnh nhô lên trước thẻ
-- `.rise` — hero xuất hiện lệch nhịp 60/140/220 ms
-- `.reveal` — hiện dần khi cuộn, bằng `animation-timeline: view()` thuần CSS
-- `viewTransitionName` — ảnh dự án biến hình thành hero trang case study
+**Cảnh 3D hero** — `src/components/three/`
+- `hero-scene.tsx`: blob biến dạng bằng simplex noise (shader tự viết, ánh ngũ sắc ở
+  viền), vành 18 khung hình 16:9 quay quanh như cuộn phim, 1.600 hạt trôi. Nghiêng theo
+  chuột, lùi và xoay khi cuộn. Màu đổi theo theme sáng/tối.
+- `hero-canvas.tsx`: chỉ tải three.js khi trình duyệt rảnh, nên LCP (chữ hero) không
+  bị ảnh hưởng. Ra khỏi màn hình thì dừng vòng render. Máy không có WebGL thì giữ nền
+  gradient CSS `.hero-glow`.
+- `shaders.ts`: GLSL. Muốn đổi dáng blob: sửa `field()`; đổi màu: `PALETTE` trong scene.
 
-`prefers-reduced-motion: reduce` tắt sạch tất cả.
+**Hiệu ứng chung** — `src/components/site-fx.tsx`, gắn một lần mỗi trang công khai
+- Lenis cuộn mượt; anchor tôn trọng `scroll-margin-top` (bù header dính)
+- Thanh tiến độ cuộn ở mép trên
+- **Một** listener `pointermove` cho cả trang: `.scene` → thẻ `.tilt` nghiêng theo chuột
+  kèm ánh lóa; `.spotlight` → đèn rọi theo con trỏ. Thêm class là có hiệu ứng.
+
+**Motion** — `src/components/motion-bits.tsx`: `SplitTitle` (tiêu đề hiện từng chữ),
+`Magnetic` (nút hút theo chuột), `StaggerGrid`/`StaggerItem` (lưới hiện lần lượt).
+
+**Khác:** showreel poster là khung ngắm máy quay (REC, timecode 25 fps chạy thật, light
+leak, hạt phim) — vẫn 0 byte trình phát trước khi bấm. `PictureSlot` sinh gradient riêng
+cho từng dự án từ label. Dải chạy công cụ dưới hero. Footer chung cho mọi trang.
+
+`prefers-reduced-motion: reduce` tắt Lenis, hiệu ứng chuột, các animation CSS; cảnh 3D
+vẽ một khung đứng yên; Motion chỉ còn fade.
 
 ## Cấu trúc
 
@@ -199,7 +218,8 @@ Những chỗ `[...]` là chỗ không có dữ liệu thật, cố tình không
 - `src/app/[locale]/work/[slug]/page.tsx` → nội dung bốn phần bối cảnh / vấn đề /
   tôi đã làm gì / kết quả — hoặc nhập thẳng trong `/admin` rồi đọc từ Payload
 - Ảnh: `PictureSlot` là chỗ chờ, trong file có sẵn đoạn `next/image` đúng props
-- Nút tải CV chưa trỏ vào file thật
+- CV: đặt file vào `public/cv.pdf` là nút "Tải CV" tự hiện (lúc build); chưa có thì nút
+  là "Liên hệ làm việc", không để link chết
 
 ## Việc tiếp theo
 
@@ -217,7 +237,7 @@ Thư mục này là bản v2, nằm song song chứ không thay thế `portfolio
 |---|---|---|
 | Next.js | 15.5 | 16.5 |
 | Đổi ngôn ngữ | cookie + `/api/set-locale` | tiền tố URL `/vi`, `/en` |
-| Animation | framer-motion | CSS transform/opacity, 0 KB |
+| Animation | framer-motion | CSS + Motion (lazy) + three.js tải sau |
 | Admin nội dung | không có | Payload CMS v3 |
 | Công cụ | không có | 4, có khung thêm tiếp |
 

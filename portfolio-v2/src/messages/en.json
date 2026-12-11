@@ -16,7 +16,9 @@
     "lead": "Frontend developer in Ho Chi Minh City, shooting and editing for brands and live events. I own both the code and the picture — and build the tools that make both faster.",
     "watchReel": "Watch showreel",
     "downloadCv": "Download CV (PDF)",
-    "availability": "Available for freelance · Thu Duc, Ho Chi Minh City"
+    "availability": "Available for freelance · Thu Duc, Ho Chi Minh City",
+    "contactCta": "Work with me",
+    "scroll": "Scroll down"
   },
   "reel": {
     "title": "Showreel 2026",
@@ -58,7 +60,8 @@
     "content": "Content",
     "contentNote": "Scripts, captions, posting schedule",
     "code": "Frontend",
-    "codeNote": "React, Next.js, TypeScript, Tailwind"
+    "codeNote": "React, Next.js, TypeScript, Tailwind",
+    "toolbelt": "Everyday toolkit"
   },
   "about": {
     "heading": "About",
@@ -86,5 +89,9 @@
     "loginSubmit": "Enter",
     "loginError": "Wrong password.",
     "loginNote": "This demo uses a single password from the WORKSPACE_PASSWORD environment variable (default: demo). Phase 2 replaces it with Payload auth, with real users and roles."
+  },
+  "footer": {
+    "builtWith": "Next.js · Three.js · WebGL",
+    "toTop": "Back to top"
   }
 }

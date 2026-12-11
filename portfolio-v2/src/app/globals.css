@@ -63,6 +63,26 @@
     scroll-behavior: smooth;
   }
 
+  /* Lenis tu cuon -> tat smooth cua trinh duyet de hai cai khong danh nhau */
+  html.lenis {
+    scroll-behavior: auto;
+  }
+
+  /* Header dinh o tren -> chua cho khi nhay toi #anchor */
+  [id] {
+    scroll-margin-top: 24px;
+  }
+
+  @media (min-width: 768px) {
+    [id] {
+      scroll-margin-top: 96px;
+    }
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 35%, transparent);
+  }
+
   body {
     font-family: var(--font-sans);
     background: var(--bg);
@@ -86,15 +106,203 @@
   }
 
   .tilt {
+    position: relative;
     transition:
       transform 0.5s var(--ease-out-soft),
       box-shadow 0.5s var(--ease-out-soft);
     transform-style: preserve-3d;
   }
 
+  /* --rx/--ry do site-fx.tsx dat theo vi tri chuot; khong co JS thi
+     dung goc mac dinh nhu ban cu. */
   .scene:hover .tilt {
-    transform: rotateX(4deg) rotateY(-8deg) translateZ(20px);
-    box-shadow: 0 32px 68px -22px rgb(0 0 0 / 0.55);
+    transform: rotateX(var(--rx, 4deg)) rotateY(var(--ry, -8deg)) translateZ(20px);
+    box-shadow:
+      0 32px 68px -22px rgb(0 0 0 / 0.55),
+      0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent);
+  }
+
+  /* Anh loa chay theo chuot tren mat the */
+  .tilt::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    border-radius: inherit;
+    background: radial-gradient(
+      560px circle at var(--gx, 30%) var(--gy, 20%),
+      rgb(255 255 255 / 0.16),
+      transparent 45%
+    );
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-out-soft);
+    mix-blend-mode: overlay;
+  }
+
+  .scene:hover .tilt::after {
+    opacity: 1;
+  }
+
+  /* Den roi: vien va nen sang len quanh con tro (--mx/--my tu site-fx.tsx) */
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .spotlight::before,
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out-soft);
+  }
+
+  .spotlight::before {
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      380px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklab, var(--accent) 14%, transparent),
+      transparent 65%
+    );
+  }
+
+  .spotlight::after {
+    inset: -1px;
+    padding: 1px;
+    background: radial-gradient(
+      260px circle at var(--mx, 50%) var(--my, 50%),
+      var(--accent),
+      transparent 70%
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+
+  .spotlight:hover::before,
+  .spotlight:hover::after {
+    opacity: 1;
+  }
+
+  .text-gradient {
+    background: linear-gradient(
+      100deg,
+      var(--fg) 0%,
+      var(--accent) 45%,
+      var(--color-teal-300) 70%,
+      var(--fg) 100%
+    );
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: sheen 9s ease-in-out infinite alternate;
+  }
+
+  @keyframes sheen {
+    from {
+      background-position: 0% 50%;
+    }
+    to {
+      background-position: 100% 50%;
+    }
+  }
+
+  /* Nen hero: hien ngay tu dau, canvas 3D mo dan len tren. Cung la ban
+     du phong khi may khong co WebGL. */
+  .hero-glow {
+    background:
+      radial-gradient(
+        42% 55% at 74% 46%,
+        color-mix(in oklab, var(--accent) 22%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        30% 40% at 12% 8%,
+        color-mix(in oklab, var(--color-teal-300) 10%, transparent),
+        transparent 70%
+      );
+  }
+
+  .hero-canvas {
+    mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  }
+
+  /* Man hep: cum 3D nam sau chu -> lui ve lam nen, khong tranh voi chu */
+  @media (max-width: 767px) {
+    .hero-canvas canvas {
+      opacity: 0.45;
+    }
+  }
+
+  /* Luoi diem mo, tao chieu sau cho nen */
+  .dot-grid {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--fg) 14%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+  }
+
+  /* Hat phim: SVG noise nho, lap lai, gan nhu khong ton dung luong */
+  .grain::before {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    z-index: 1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>");
+    opacity: 0.12;
+    mix-blend-mode: overlay;
+    animation: grain 0.9s steps(4) infinite;
+  }
+
+  @keyframes grain {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-4%, 3%); }
+    50% { transform: translate(3%, -5%); }
+    75% { transform: translate(-2%, -2%); }
+    100% { transform: translate(0, 0); }
+  }
+
+  /* Poster showreel: hai vung sang troi cham nhu light leak */
+  @keyframes drift {
+    0% { transform: translate(-8%, -6%) scale(1); }
+    50% { transform: translate(10%, 8%) scale(1.15); }
+    100% { transform: translate(-8%, -6%) scale(1); }
+  }
+
+  .leak {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(60px);
+    animation: drift 14s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0.2; }
+  }
+
+  .blink {
+    animation: blink 1.2s steps(1) infinite;
+  }
+
+  @keyframes cue {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(200%); }
+  }
+
+  .scroll-cue {
+    animation: cue 1.8s var(--ease-out-soft) infinite;
+  }
+
+  .marquee-mask {
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
   }
 
   .lift {
@@ -150,7 +358,12 @@
   .lift,
   .rise,
   .reveal,
-  .marquee {
+  .marquee,
+  .text-gradient,
+  .grain::before,
+  .leak,
+  .blink,
+  .scroll-cue {
     animation: none !important;
     transition: none !important;
   }
