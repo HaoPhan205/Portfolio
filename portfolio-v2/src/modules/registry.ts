@@ -54,6 +54,17 @@ export const MODULES: ToolModule[] = [
     Component: dynamic(() => import("./delivery/ui").then((m) => m.DeliveryTool)),
   },
   {
+    id: "text3d",
+    name: { vi: "Chữ 3D", en: "3D title" },
+    summary: {
+      vi: "Dựng chữ 3D trên footage, xuất PNG trong suốt hoặc WebM có alpha",
+      en: "Build 3D titles over footage, export transparent PNG or alpha WebM",
+    },
+    category: "video",
+    keywords: ["3d", "text", "chu", "title", "tieu de", "bat dong san", "real estate", "reel"],
+    Component: dynamic(() => import("./text3d/ui").then((m) => m.Text3DTool)),
+  },
+  {
     id: "naming",
     name: { vi: "Đặt tên file", en: "File naming" },
     summary: {
