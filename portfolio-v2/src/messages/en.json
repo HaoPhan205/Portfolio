@@ -119,7 +119,9 @@
     "signedIn": "Signed in",
     "expires": "Expires",
     "revoke": "Revoke",
-    "revoked": "Session revoked."
+    "revoked": "Session revoked.",
+    "dbErrorTitle": "Database not ready",
+    "dbErrorLead": "The database has no tables or cannot be opened. Running locally with a fresh payload.db: run \"npm run dev\" once so Payload creates the tables. When deploying: run migrations before starting."
   },
   "footer": {
     "builtWith": "Next.js · Three.js · WebGL",
