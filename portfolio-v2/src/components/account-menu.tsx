@@ -34,16 +34,23 @@ export async function AccountMenu({ user, locale }: { user: SessionUser; locale:
           <p className="truncate text-sm font-medium">{name}</p>
           <p className="truncate text-xs text-[var(--mute)]">{user.email}</p>
           <span className="mt-2 inline-block rounded-full bg-[color-mix(in_oklab,var(--accent)_15%,transparent)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent)]">
-            {user.role === "owner" ? t("roleOwner") : t("roleEditor")}
+            {user.role === "owner" ? t("roleOwner") : user.role === "editor" ? t("roleEditor") : t("roleMember")}
           </span>
         </div>
         <div className="border-t border-[var(--border)] pt-2">
           <Link href="/workspace/account" className={item}>
             {t("account")}
           </Link>
-          <a href="/admin" className={item}>
-            {t("admin")}
-          </a>
+          {user.role === "owner" ? (
+            <Link href="/workspace/users" className={item}>
+              {t("manageUsers")}
+            </Link>
+          ) : null}
+          {user.role !== "member" ? (
+            <a href="/admin" className={item}>
+              {t("admin")}
+            </a>
+          ) : null}
         </div>
         <div className="mt-2 border-t border-[var(--border)] pt-2">
           <form action={logoutAction}>

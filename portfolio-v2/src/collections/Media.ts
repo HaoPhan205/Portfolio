@@ -1,9 +1,13 @@
 import type { CollectionConfig } from "payload";
+import { staffOnly } from "@/access";
 
 export const Media: CollectionConfig = {
   slug: "media",
   admin: { useAsTitle: "filename" },
-  access: { read: () => true },
+  // Ai cung doc duoc; chi owner/editor dang active moi them, sua, xoa.
+  // (Mac dinh cua Payload la "moi user da dang nhap" -> member tu dang ky
+  // cung sua duoc qua API. Khoa lai o day.)
+  access: { read: () => true, create: staffOnly, update: staffOnly, delete: staffOnly },
   upload: {
     staticDir: "public/uploads",
     // Cat san cac kich thuoc hay dung tren trang, de khong bao gio

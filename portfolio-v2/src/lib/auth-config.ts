@@ -7,8 +7,14 @@ const DEFAULT_SECRET = "doi-bien-nay-truoc-khi-deploy";
 
 export const PAYLOAD_SECRET = process.env.PAYLOAD_SECRET || DEFAULT_SECRET;
 
+// Secret mac dinh = ai doc duoc repo cung ky duoc JWT gia, tu cap quyen owner.
+// Tren Vercel thi dung han (build fail) thay vi chi canh bao.
+if (process.env.VERCEL && PAYLOAD_SECRET === DEFAULT_SECRET) {
+  throw new Error(
+    "[auth] Chua dat PAYLOAD_SECRET tren Vercel. Vao Project Settings > Environment Variables, them PAYLOAD_SECRET = ket qua cua `openssl rand -hex 32`.",
+  );
+}
 if (process.env.NODE_ENV === "production" && PAYLOAD_SECRET === DEFAULT_SECRET) {
-  // Secret mac dinh = ai doc duoc repo cung ky duoc JWT gia.
   console.warn(
     "[auth] PAYLOAD_SECRET dang la gia tri mac dinh. Dat mot chuoi ngau nhien dai truoc khi deploy.",
   );
@@ -28,8 +34,25 @@ export const HINT_COOKIE = "ep_user";
 /** Phien song 7 ngay. Payload tu het han JWT va xoa session trong DB. */
 export const SESSION_SECONDS = 60 * 60 * 24 * 7;
 
-export const ROLES = ["owner", "editor"] as const;
+/**
+ * owner  — toan quyen, duyet va quan ly tai khoan
+ * editor — dung cong cu + sua noi dung trong /admin
+ * member — chi dung cong cu workspace; nguoi tu dang ky nhan vai tro nay
+ */
+export const ROLES = ["owner", "editor", "member"] as const;
 export type Role = (typeof ROLES)[number];
+
+/** Chi "active" moi dang nhap duoc. null (tai khoan tao truoc khi co truong nay) = active. */
+export const STATUSES = ["pending", "active", "suspended"] as const;
+export type Status = (typeof STATUSES)[number];
+
+export function toRole(v: unknown): Role {
+  return v === "owner" || v === "editor" ? v : "member";
+}
+
+export function toStatus(v: unknown): Status {
+  return v === "pending" || v === "suspended" ? v : "active";
+}
 
 /** Chi cho phep chuyen huong ve duong dan noi bo, chan open redirect. */
 export function safeNext(next: unknown, locale: string) {

@@ -12,13 +12,18 @@
     "lint": "eslint",
     "payload": "payload",
     "generate:types": "payload generate:types",
-    "generate:importmap": "payload generate:importmap"
+    "generate:importmap": "node scripts/db.mjs importmap",
+    "migrate": "node scripts/db.mjs migrate",
+    "migrate:create": "node scripts/db.mjs migrate:create",
+    "migrate:status": "node scripts/db.mjs migrate:status"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@payloadcms/db-postgres": "^3.96.0",
     "@payloadcms/db-sqlite": "^3.96.0",
     "@payloadcms/next": "^3.96.0",
     "@payloadcms/richtext-lexical": "^3.96.0",
+    "@payloadcms/storage-vercel-blob": "^3.96.0",
     "@react-three/fiber": "^9.8.2",
     "graphql": "^16.15.0",
     "jose": "^5.10.0",

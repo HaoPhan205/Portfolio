@@ -9,10 +9,10 @@ import {
   type SetupState,
 } from "@/lib/auth-actions";
 
-const FIELD =
+export const FIELD =
   "w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3.5 text-base outline-none transition-[border-color,box-shadow] placeholder:text-[var(--mute)]/60 focus:border-[var(--accent)] focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--accent)_18%,transparent)]";
 
-function Label({ children, hint }: { children: React.ReactNode; hint?: React.ReactNode }) {
+export function Label({ children, hint }: { children: React.ReactNode; hint?: React.ReactNode }) {
   return (
     <span className="mb-2 flex items-baseline justify-between gap-3 text-[13px] font-medium text-[var(--mute)]">
       {children}
@@ -21,7 +21,7 @@ function Label({ children, hint }: { children: React.ReactNode; hint?: React.Rea
   );
 }
 
-function PasswordInput({
+export function PasswordInput({
   name,
   autoComplete,
   minLength,
@@ -59,7 +59,7 @@ function PasswordInput({
   );
 }
 
-function Submit({ pending, label }: { pending: boolean; label: string }) {
+export function Submit({ pending, label }: { pending: boolean; label: string }) {
   const t = useTranslations("workspace");
   return (
     <button
@@ -80,7 +80,7 @@ function Submit({ pending, label }: { pending: boolean; label: string }) {
   );
 }
 
-function ErrorText({ children }: { children: React.ReactNode }) {
+export function ErrorText({ children }: { children: React.ReactNode }) {
   return (
     <p role="alert" className="flex items-start gap-2 rounded-xl bg-[#e8705a]/10 px-3.5 py-3 text-sm text-[#e8705a]">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mt-0.5 shrink-0" aria-hidden="true">
@@ -96,6 +96,8 @@ const LOGIN_ERROR = {
   invalid: "loginError",
   locked: "loginLocked",
   missing: "loginMissing",
+  pending: "loginPendingApproval",
+  suspended: "loginSuspended",
   unknown: "loginUnknown",
 } as const;
 
