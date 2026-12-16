@@ -119,7 +119,9 @@
     "signedIn": "Đăng nhập",
     "expires": "Hết hạn",
     "revoke": "Thu hồi",
-    "revoked": "Đã thu hồi phiên."
+    "revoked": "Đã thu hồi phiên.",
+    "dbErrorTitle": "Chưa kết nối được cơ sở dữ liệu",
+    "dbErrorLead": "Database chưa có bảng hoặc không mở được. Nếu đang chạy máy cá nhân với payload.db mới: chạy \"npm run dev\" một lần để Payload tạo bảng. Khi deploy: chạy migration trước khi khởi động."
   },
   "footer": {
     "builtWith": "Next.js · Three.js · WebGL",
