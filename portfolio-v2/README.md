@@ -69,7 +69,8 @@ Một tài khoản Payload dùng chung cho `/admin` và workspace. Không còn m
 | Phiên | JWT `payload-token`, httpOnly, SameSite=Lax, Secure khi production, sống **7 ngày** |
 | Thu hồi | Mỗi lần đăng nhập là một session lưu trong DB (`useSessions`). Đăng xuất = xoá session, token cũ vô hiệu ngay cả khi còn hạn |
 | Sai mật khẩu | 5 lần → khoá **15 phút**, Payload tự đếm và tự mở |
-| Vai trò | `owner`: toàn quyền, quản lý tài khoản khác. `editor`: vào workspace + admin, chỉ sửa được tài khoản của mình, không tự đổi vai trò |
+| Vai trò | `owner`: toàn quyền, quản lý tài khoản. `editor`: workspace + `/admin`, sửa được nội dung. `member`: chỉ dùng công cụ workspace, không vào `/admin`, không ghi được nội dung |
+| Trạng thái | `pending` (chờ duyệt) · `active` · `suspended` (bị khoá). Chỉ `active` mới đăng nhập được; kiểm trong hook `beforeLogin` sau khi mật khẩu đúng, nên sai mật khẩu không lộ trạng thái |
 
 **Hai lớp kiểm tra**
 
@@ -91,7 +92,25 @@ nhưng session đã bị thu hồi sẽ thành vòng lặp với layout. Trang l
   công khai vẫn tĩnh: trạng thái đọc từ cookie gợi ý `ep_user` (không httpOnly, chỉ chứa
   tên, không có quyền gì). Proxy giữ nó khớp với JWT thật.
 - Workspace: menu tài khoản (Tài khoản, Trang quản trị, Đăng xuất, Đăng xuất mọi thiết bị).
-- `/workspace/account`: hồ sơ + danh sách phiên đang hoạt động, thu hồi từng thiết bị.
+- `/workspace/account`: hồ sơ, đổi mật khẩu (đăng xuất các thiết bị khác), danh sách
+  phiên đang hoạt động, thu hồi từng thiết bị.
+
+**Đăng ký và duyệt tài khoản**
+
+- `/register`: ai cũng đăng ký được (tên, email, mật khẩu, lời nhắn). Tài khoản tạo ra là
+  `member` + `pending`, chưa đăng nhập được cho tới khi owner duyệt.
+- `/workspace/users` (chỉ owner; sidebar "Quản trị" có badge số tài khoản chờ duyệt):
+  - Tab Chờ duyệt: duyệt làm member hoặc editor, hoặc từ chối (xoá).
+  - Bảng tài khoản: đổi vai trò, khoá / mở khoá, đăng xuất mọi phiên, đặt lại mật khẩu
+    (mật khẩu mới hiện một lần), xoá. Khoá hoặc đặt lại mật khẩu đăng xuất người đó ngay.
+  - Tạo tài khoản trực tiếp (kích hoạt luôn), để trống mật khẩu thì hệ thống tự sinh.
+  - Không tự thao tác lên chính mình, không gỡ được owner đang hoạt động cuối cùng.
+- Logic ở `src/lib/users-actions.ts` (mỗi action tự kiểm lại quyền owner) và quyền
+  collection ở `src/access/index.ts`.
+
+**Thêm cột vào bảng users khi DB local đã có dữ liệu:** schema push của Payload trên
+SQLite có lúc hỏng (`no such column: …` khi chép sang `__new_users`). DB local là để
+thử: xoá `payload.db` rồi chạy lại `npm run dev`. Trên server dùng migration (bên dưới).
 
 **Trước khi deploy:** đặt `PAYLOAD_SECRET` thành chuỗi ngẫu nhiên (`openssl rand -hex 32`).
 Để mặc định thì ai đọc được repo cũng ký được JWT giả. Đổi secret = mọi phiên mất hiệu lực.
@@ -152,34 +171,53 @@ Collection Projects có draft/version, tabs tách nội dung case study khỏi p
 và `Media` tự cắt sẵn ba kích thước (540 / 1080 / 2160 px, WebP) để không bao giờ đẩy
 ảnh 4K xuống điện thoại. Field `alt` là **bắt buộc**.
 
-### Đổi sang Postgres khi deploy
+### Database: SQLite ở local, Postgres trên Vercel
 
-Hiện dùng SQLite để chạy được ngay không cần dịch vụ ngoài. Khi deploy:
+`DATABASE_URI` quyết định adapter (xem `src/payload.config.ts`):
 
-```bash
-npm i @payloadcms/db-postgres
-```
+| | Local | Vercel |
+|---|---|---|
+| DB | `file:./payload.db` (SQLite) | Neon Postgres, connection string **đã pool** |
+| Tạo bảng | Payload tự push khi `npm run dev` | Migration trong `src/migrations/`, tự chạy khi build/khởi động (`prodMigrations`) |
+| Ảnh upload | `public/uploads` | Vercel Blob (bật khi có `BLOB_READ_WRITE_TOKEN`, upload thẳng từ trình duyệt nên không vướng giới hạn 4.5 MB) |
 
-```ts
-// src/payload.config.ts
-import { postgresAdapter } from "@payloadcms/db-postgres";
-db: postgresAdapter({ pool: { connectionString: process.env.DATABASE_URI } }),
-```
+Nhận cả `DATABASE_URL` / `POSTGRES_URL` do tích hợp Neon của Vercel tự thêm. Trên
+Vercel mà không có Postgres hoặc `PAYLOAD_SECRET` còn mặc định thì build dừng với lỗi
+nói rõ thiếu gì.
 
-Dùng **connection string đã pool** của Neon. Serverless function sinh rất nhiều
-connection và sẽ làm cạn Postgres nếu dùng direct connection.
-
-### Và bắt buộc trước khi deploy lên Vercel
-
-Upload qua serverless function bị chặn ở **4.5 MB**. Phải thêm storage adapter với
-`clientUploads: true` để upload đi thẳng từ browser lên storage:
+**Đổi schema (thêm field, collection) thì phải tạo migration**, không thì Postgres trên
+server thiếu cột:
 
 ```bash
-npm i @payloadcms/storage-s3     # trỏ vào Cloudflare R2 (tương thích S3, không phí egress)
+# cần một Postgres để so (Neon branch dev, hoặc DB local)
+DATABASE_URI=postgres://... npm run migrate:create -- ten_thay_doi
+DATABASE_URI=postgres://... npm run migrate          # chạy thử
+npm run migrate:status
+git add src/migrations                              # commit cả .ts và .json
 ```
 
-Không làm bước này thì: chạy local hoàn hảo, deploy lên Vercel là ảnh 404 — vì
-filesystem của serverless là read-only và tạm thời.
+Thêm component admin hoặc plugin mới thì chạy `npm run generate:importmap` rồi commit
+`src/app/(payload)/admin/importMap.js`.
+
+Dùng `npm run …` thay vì `npx payload migrate…`: CLI gốc nạp config bằng tsx và chết
+với `TypeError: Illegal constructor` (undici bị nạp hai lần). `scripts/db.mjs` nạp bằng
+jiti nên chạy được.
+
+### Deploy lên Vercel
+
+1. Vercel → **Add New Project** → chọn repo, **Root Directory = `portfolio-v2`**.
+2. Tab **Storage**: tạo **Neon** (Postgres) và **Blob**, gắn vào project. Vercel tự thêm
+   `DATABASE_URL` và `BLOB_READ_WRITE_TOKEN`.
+3. **Settings → Environment Variables** (Production):
+   - `PAYLOAD_SECRET` = kết quả `openssl rand -hex 32`
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD` (≥ 10 ký tự), `ADMIN_NAME` — tài khoản owner tạo
+     tự động khi DB còn trống. Nhờ vậy không có lúc nào người lạ mở `/login` tạo owner.
+4. **Deploy**. Build chạy migration và tạo owner. Mở `/vi/login`, đăng nhập bằng
+   `ADMIN_EMAIL`, đổi mật khẩu ở trang Tài khoản, rồi có thể xoá `ADMIN_PASSWORD`
+   khỏi Vercel (tài khoản đã có thì biến này không còn được dùng).
+
+Không đặt `ADMIN_*` cũng được: `/login` sẽ hiện form tạo owner, nhưng phải tạo ngay
+sau khi deploy.
 
 ## Ngân sách hiệu năng
 

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { staffOnly } from "@/access";
 
 /**
  * Noi dung du an. Cac field localized: true tu dong co hai ban vi/en
@@ -18,7 +19,10 @@ export const Projects: CollectionConfig = {
       en: "Clients read 'What I did' most closely — be specific.",
     },
   },
-  access: { read: () => true },
+  // Ai cung doc duoc; chi owner/editor dang active moi them, sua, xoa.
+  // (Mac dinh cua Payload la "moi user da dang nhap" -> member tu dang ky
+  // cung sua duoc qua API. Khoa lai o day.)
+  access: { read: () => true, create: staffOnly, update: staffOnly, delete: staffOnly },
   versions: { drafts: true },
   fields: [
     {

@@ -2,6 +2,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link, redirect } from "@/i18n/navigation";
 import { AccountMenu } from "@/components/account-menu";
 import { getSessionUser } from "@/lib/auth";
+import { getPayload } from "payload";
+import config from "@payload-config";
 import { PaletteMount } from "@/components/palette-mount";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CATEGORY_LABEL, MODULES, type ModuleCategory } from "@/modules/registry";
@@ -24,6 +26,15 @@ export default async function WorkspaceLayout({
   // them session con song trong DB (chua bi dang xuat / thu hoi).
   const user = await getSessionUser();
   if (!user) return redirect({ href: "/login", locale });
+
+  // Owner thay so tai khoan cho duyet ngay tren sidebar.
+  let pending = 0;
+  if (user.role === "owner") {
+    const payload = await getPayload({ config });
+    pending = (
+      await payload.count({ collection: "users", where: { status: { equals: "pending" } }, overrideAccess: true })
+    ).totalDocs;
+  }
 
   const groups = ORDER.map((category) => ({
     category,
@@ -71,6 +82,24 @@ export default async function WorkspaceLayout({
                 </ul>
               </div>
             ))}
+            {user.role === "owner" ? (
+              <div>
+                <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--mute)]">
+                  {t("adminGroup")}
+                </p>
+                <Link
+                  href="/workspace/users"
+                  className="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-[15px] text-[var(--mute)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--fg)]"
+                >
+                  {t("manageUsers")}
+                  {pending > 0 ? (
+                    <span className="rounded-full bg-amber-400 px-1.5 text-[11px] font-bold text-black tabular-nums">
+                      {pending}
+                    </span>
+                  ) : null}
+                </Link>
+              </div>
+            ) : null}
           </div>
         </nav>
 

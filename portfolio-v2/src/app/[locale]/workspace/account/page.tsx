@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { getSessionUser, listSessions } from "@/lib/auth";
 import { logoutAction, revokeSessionAction } from "@/lib/auth-actions";
+import { PasswordForm } from "./password-form";
 
 /**
  * Thu muc tinh "account" thang segment dong [tool], nen trang nay khong
@@ -57,12 +58,22 @@ export default async function AccountPage({
           </div>
           <div>
             <dt className="mb-1 text-[13px] text-[var(--mute)]">{t("role")}</dt>
-            <dd className="font-medium">{user.role === "owner" ? t("roleOwner") : t("roleEditor")}</dd>
+            <dd className="font-medium">{user.role === "owner" ? t("roleOwner") : user.role === "editor" ? t("roleEditor") : t("roleMember")}</dd>
           </div>
         </dl>
-        <a href={`/admin/collections/users/${user.id}`} className="mt-6 inline-block text-sm text-[var(--accent)]">
-          {t("editInAdmin")} →
-        </a>
+        {user.role !== "member" ? (
+          <a href={`/admin/collections/users/${user.id}`} className="mt-6 inline-block text-sm text-[var(--accent)]">
+            {t("editInAdmin")} →
+          </a>
+        ) : null}
+      </section>
+
+      <section className="mt-6 max-w-[720px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+        <h2 className="mb-2 text-[13px] font-medium uppercase tracking-[0.12em] text-[var(--mute)]">
+          {t("pwTitle")}
+        </h2>
+        <p className="mb-5 text-sm leading-relaxed text-[var(--mute)]">{t("pwLead")}</p>
+        <PasswordForm />
       </section>
 
       <section className="mt-6 max-w-[720px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">

@@ -2,7 +2,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { getPayload } from "payload";
 import config from "@payload-config";
-import type { Role } from "./auth-config";
+import { toRole, toStatus, type Role } from "./auth-config";
 
 export type SessionUser = {
   id: string | number;
@@ -23,11 +23,13 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const { user } = await payload.auth({ headers: await headers() });
   if (!user || user.collection !== "users") return null;
   const u = user as unknown as Record<string, unknown>;
+  // Bi khoa / chua duyet sau khi da dang nhap -> coi nhu het phien ngay.
+  if (toStatus(u.status) !== "active") return null;
   return {
     id: user.id,
     email: String(u.email ?? ""),
     name: typeof u.name === "string" && u.name ? u.name : null,
-    role: u.role === "owner" ? "owner" : "editor",
+    role: toRole(u.role),
     sid: typeof u._sid === "string" ? u._sid : null,
   };
 });
