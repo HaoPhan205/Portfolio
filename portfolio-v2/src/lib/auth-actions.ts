@@ -54,6 +54,55 @@ export async function loginAction(_prev: LoginState, form: FormData): Promise<Lo
   redirect(next);
 }
 
+export type SetupState = {
+  error: "missing" | "email" | "short" | "mismatch" | "exists" | "unknown" | null;
+  name: string;
+  email: string;
+};
+
+/**
+ * Lan dau chay: tao tai khoan chu so huu ngay tren trang dang nhap, roi
+ * dang nhap luon. Chi hoat dong khi DB chua co tai khoan nao — sau do moi
+ * tai khoan moi phai do owner tao trong /admin.
+ *
+ * Giong /admin/create-first-user cua Payload: tren site da deploy, ai mo
+ * trang nay truoc khi ban tao tai khoan se thanh owner. Tao tai khoan ngay
+ * sau khi deploy.
+ */
+export async function setupOwnerAction(_prev: SetupState, form: FormData): Promise<SetupState> {
+  const name = String(form.get("name") ?? "").trim();
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const password = String(form.get("password") ?? "");
+  const confirm = String(form.get("confirm") ?? "");
+  const locale = form.get("locale") === "en" ? "en" : "vi";
+  const next = safeNext(form.get("next"), locale);
+  const keep = { name, email };
+
+  if (!email || !password) return { error: "missing", ...keep };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "email", ...keep };
+  if (password.length < 8) return { error: "short", ...keep };
+  if (password !== confirm) return { error: "mismatch", ...keep };
+
+  try {
+    const payload = await getPayload({ config });
+    const { totalDocs } = await payload.count({ collection: "users", overrideAccess: true });
+    if (totalDocs > 0) return { error: "exists", ...keep };
+
+    await payload.create({
+      collection: "users",
+      data: { email, password, name: name || undefined, role: "owner" },
+      overrideAccess: true,
+    });
+    await login({ collection: "users", config, email, password });
+    await setHint(displayName({ name: name || null, email }));
+  } catch (err) {
+    console.error("[auth] setup owner failed", err);
+    return { error: "unknown", ...keep };
+  }
+
+  redirect(next);
+}
+
 /** Dang xuat thiet bi nay, hoac moi thiet bi neu all = true. */
 export async function logoutAction(form: FormData) {
   const locale = form.get("locale") === "en" ? "en" : "vi";

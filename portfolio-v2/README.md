@@ -21,8 +21,12 @@ npm run dev
 ```
 
 - Trang công khai: http://localhost:3000/vi
-- Admin: http://localhost:3000/admin — lần đầu vào sẽ yêu cầu tạo user (user đầu tiên tự là **owner**)
-- Workspace: http://localhost:3000/vi/workspace — đăng nhập bằng chính tài khoản đó
+- Workspace: http://localhost:3000/vi/login — lần đầu (DB chưa có tài khoản) trang này
+  hiện form **tạo tài khoản chủ sở hữu**; tạo xong là vào thẳng công cụ
+- Admin: http://localhost:3000/admin — dùng chung tài khoản đó
+
+Lần đầu chạy với `payload.db` mới, dùng `npm run dev`: Payload chỉ tự tạo bảng ở chế độ dev.
+`npm start` trên DB rỗng sẽ hiện thông báo "Chưa kết nối được cơ sở dữ liệu".
 
 Bản production: `npm run build && npm start`
 
@@ -79,6 +83,10 @@ nhưng session đã bị thu hồi sẽ thành vòng lặp với layout. Trang l
 
 **Giao diện**
 
+- `/login` có ba trạng thái: DB chưa sẵn sàng → hướng dẫn; chưa có tài khoản → tạo
+  tài khoản owner ngay tại trang (`setupOwnerAction`, chỉ chạy khi bảng users rỗng);
+  đã có → đăng nhập. Trên web đã deploy, tạo tài khoản ngay sau khi deploy, vì trước đó ai
+  mở trang cũng tạo được owner (giống `/admin/create-first-user` của Payload).
 - Header công khai: nút chìa khoá (chưa đăng nhập) hoặc chip tên (đã đăng nhập). Trang
   công khai vẫn tĩnh: trạng thái đọc từ cookie gợi ý `ep_user` (không httpOnly, chỉ chứa
   tên, không có quyền gì). Proxy giữ nó khớp với JWT thật.
