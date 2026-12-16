@@ -1,5 +1,5 @@
 /**
- * Du lieu thuan cho cong cu chu 3D: font, chat lieu, khung hinh, animation.
+ * Du lieu thuan cho cong cu chu 3D: font va chat lieu.
  * Khong import three o day de file nay con dung duoc o phia server.
  */
 
@@ -93,77 +93,4 @@ export const MATERIALS: MaterialSpec[] = [
 export const getMaterial = (id: MaterialId) =>
   MATERIALS.find((m) => m.id === id) ?? MATERIALS[0];
 
-export type FrameId = "9:16" | "1:1" | "16:9";
-
-export const FRAMES: { id: FrameId; label: string; w: number; h: number }[] = [
-  { id: "9:16", label: "Dọc 9:16", w: 1080, h: 1920 },
-  { id: "1:1", label: "Vuông 1:1", w: 1080, h: 1080 },
-  { id: "16:9", label: "Ngang 16:9", w: 1920, h: 1080 },
-];
-
-export const getFrame = (id: FrameId) => FRAMES.find((f) => f.id === id) ?? FRAMES[0];
-
-export type AnimId = "none" | "pop" | "spin" | "rise";
-
-export const ANIMS: { id: AnimId; label: string }[] = [
-  { id: "none", label: "Đứng yên" },
-  { id: "pop", label: "Bật lên" },
-  { id: "spin", label: "Xoay vào" },
-  { id: "rise", label: "Trượt lên" },
-];
-
-export type Settings = {
-  text: string;
-  font: FontId;
-  material: MaterialId;
-  frame: FrameId;
-  size: number;
-  depth: number;
-  bevel: number;
-  rotX: number;
-  rotY: number;
-  rotZ: number;
-  posX: number;
-  posY: number;
-  lightAngle: number;
-  lightPower: number;
-  anim: AnimId;
-  duration: number;
-};
-
-export const DEFAULTS: Settings = {
-  text: "787 COCHRAN AVE",
-  font: "inter",
-  material: "chrome",
-  frame: "9:16",
-  size: 1,
-  depth: 0.18,
-  bevel: 0.02,
-  rotX: -8,
-  rotY: 14,
-  rotZ: 0,
-  posX: 0,
-  posY: -0.1,
-  lightAngle: 35,
-  lightPower: 1,
-  anim: "pop",
-  duration: 1.2,
-};
-
-/** easeOutCubic — dung cho moi animation vao */
-export const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
-
-/** Tra ve bien doi tai thoi diem p (0..1) cua mot animation. */
-export function animAt(anim: AnimId, p: number) {
-  const e = easeOut(Math.min(1, Math.max(0, p)));
-  switch (anim) {
-    case "pop":
-      return { scale: 0.72 + 0.28 * e, extraRotY: 0, offsetY: 0, opacity: e };
-    case "spin":
-      return { scale: 1, extraRotY: (1 - e) * 95, offsetY: 0, opacity: e };
-    case "rise":
-      return { scale: 1, extraRotY: 0, offsetY: (1 - e) * -0.55, opacity: e };
-    default:
-      return { scale: 1, extraRotY: 0, offsetY: 0, opacity: 1 };
-  }
-}
+export const MATERIAL_LABEL = Object.fromEntries(MATERIALS.map((m) => [m.id, m.label])) as Record<MaterialId, string>;

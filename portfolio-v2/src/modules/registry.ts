@@ -57,11 +57,11 @@ export const MODULES: ToolModule[] = [
     id: "text3d",
     name: { vi: "Chữ 3D", en: "3D title" },
     summary: {
-      vi: "Dựng chữ 3D trên footage, xuất PNG trong suốt hoặc WebM có alpha",
-      en: "Build 3D titles over footage, export transparent PNG or alpha WebM",
+      vi: "Tải video agent lên: app nghe lời thoại, tự dựng chữ 3D theo giọng nói kiểu reel bất động sản, tách nền để chữ nằm sau lưng. Sửa từng chữ, xuất MP4 hoặc Final Cut.",
+      en: "Upload an agent video: the app listens, auto-builds real-estate-style 3D titles synced to speech, cuts out the person so titles sit behind them. Edit, then export MP4 or Final Cut.",
     },
     category: "video",
-    keywords: ["3d", "text", "chu", "title", "tieu de", "bat dong san", "real estate", "reel"],
+    keywords: ["3d", "text", "chu", "title", "tieu de", "bat dong san", "real estate", "reel", "agent", "fcpxml", "final cut", "tach nen"],
     Component: dynamic(() => import("./text3d/ui").then((m) => m.Text3DTool)),
   },
   {

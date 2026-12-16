@@ -138,7 +138,7 @@ vụ mọi công cụ.
 Mỗi `Component` được `dynamic` import, nên JS của một công cụ chỉ tải khi mở đúng trang
 công cụ đó. ⌘K cũng chỉ tải khi bấm lần đầu.
 
-### Bốn công cụ đã có
+### Năm công cụ đã có
 
 | Công cụ | Làm gì |
 |---|---|
@@ -146,6 +146,7 @@ công cụ đó. ⌘K cũng chỉ tải khi bấm lần đầu.
 | **Thông số giao file** | Thông số xuất cho YouTube / TikTok / Reels / màn LED, kèm checklist và link nguồn |
 | **Đặt tên file** | Sinh tên theo quy ước, bỏ dấu tiếng Việt tự động, kèm script rename hàng loạt |
 | **Dung lượng & thẻ nhớ** | Ước GB cần chuẩn bị, số thẻ mỗi máy, một thẻ quay được bao lâu |
+| **Chữ 3D** | Tải video agent → nghe lời thoại → tự dựng chữ 3D theo giọng, tách nền cho chữ nằm sau lưng → sửa → xuất MP4 hoặc Final Cut |
 
 Phần toán timecode có **14 test đã pass**, gồm 36.000 mẫu round-trip qua cả 9 frame
 rate. Drop-frame là chỗ sai nhiều nhất: 29.97 bỏ 2 *số đếm* mỗi phút (59.94 bỏ 4), trừ
@@ -156,6 +157,35 @@ Số liệu nền tảng trong công cụ delivery lấy từ trang hỗ trợ c
 (bảng bitrate SDR) và khuyến nghị của TikTok/Instagram, **có ghi nguồn ngay trong giao
 diện**. Thông số nền tảng thay đổi theo thời gian — trước đợt giao file quan trọng, mở
 link nguồn đối chiếu lại.
+
+### Chữ 3D — `src/modules/text3d/`
+
+Mọi bước chạy trong trình duyệt, video không rời máy. Cần Chrome/Edge trên máy tính
+(WebCodecs, WebGPU, File System Access).
+
+| Bước | File | Dùng gì |
+|---|---|---|
+| Đọc video, âm thanh, khung hình | `media.ts` | mediabunny (WebCodecs), đọc file 4K không nạp hết vào RAM |
+| Nghe lời thoại, mốc thời gian từng từ | `transcribe.ts`, `whisper.worker.ts` | Whisper (transformers.js) trong Web Worker. Turbo ~560 MB cần WebGPU, small ~250 MB. Tải lần đầu rồi nằm trong cache trình duyệt |
+| Bắt từ khoá | `keywords.ts` | Luật + từ điển tiếng Việt: giá, m², phòng ngủ, tên dự án, quận, tiện ích. Không gọi AI, đoán trước được |
+| Tách người, tìm mặt | `segment.ts` | MediaPipe selfie multiclass + face detector, GPU |
+| "Đạo diễn" hiệu ứng | `director.ts` | Chọn hiệu ứng vào/ra theo loại từ, độ nhấn giọng (RMS), tốc độ nói; không lặp hiệu ứng; cú đẩy camera khi nhấn mạnh; đặt chữ sau đầu hoặc dưới cằm |
+| Animation từng chữ cái | `anim.ts` | Hàm thuần theo thời gian → xem trước và xuất giống hệt nhau |
+| Dựng 3D, ghép lớp | `renderer.ts`, `compositor.ts` | three.js; video → chữ sau lưng → người đã tách → chữ trước mặt |
+| Xuất MP4 | `export-mp4.ts` | mediabunny Conversion: H.264, copy nguyên tiếng gốc |
+| Xuất Final Cut | `export-fcp.ts`, `fcpxml.ts` | ProRes 4444 alpha bằng ffmpeg.wasm (`public/vendor/ffmpeg`), FCPXML 1.9 đã kiểm bằng DTD của Apple |
+
+Dự án (chữ, thời gian, vị trí; không có video) tự lưu vào IndexedDB, mở lại đúng file là
+sửa tiếp được.
+
+Test nhanh phần logic: bắt từ khoá + đạo diễn chạy được ngoài trình duyệt (hàm thuần).
+Thêm từ khoá ngành: sửa `UNITS`, `FEATURES`, `PLACES` trong `keywords.ts`.
+
+Giới hạn đã biết:
+- Mặt nạ tách người từ model 256 px, phóng lên 4K nên viền tóc mềm; chỉnh "Viền tách
+  người mềm" trong tab Chữ.
+- Xuất Final Cut mã hoá ProRes bằng CPU: lớp 4K ~1–2 khung/giây. Chọn lớp 1080p nếu cần nhanh.
+- Bản Final Cut không có cú đẩy camera (MP4 thì có).
 
 ## Admin: Payload CMS v3
 
